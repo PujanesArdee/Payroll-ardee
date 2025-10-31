@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll Output</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #D3D3D3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #fff;
+    margin: 0;
+  }
+  .payroll-box {
+    background-color: #000000;
+    padding: 30px 50px;
+    border-radius: 15px;
+    width: 85%;
+    max-width: 850px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+  h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  table {
+    width: 100%;
+    font-size: 18px;
+  }
+  td {
+    padding: 8px 0;
+  }
+  .deductions {
+    margin-top: 20px;
+  }
+  .total {
+    font-weight: bold;
+    border-top: 2px solid #fff;
+    padding-top: 10px;
+  }
+  .net {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: right;
+    margin-top: 15px;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    background-color: #D3D3D3;
+    border: none;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background-color: #D3D3D3;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="payroll-box">
+    <h2>Payroll Summary</h2>
+    <div id="output">Loading...</div>
+    <button class="btn" onclick="goBack()">Back to Form</button>
+  </div>
+
+<script>
+  window.onload = function() {
+    const data = JSON.parse(localStorage.getItem('payrollData'));
+    
+    if (!data) {
+      document.getElementById('output').innerHTML = "<p>No payroll data found. Please return to the form.</p>";
+      return;
+    }
+
+    const gross = data.rate * data.days;
+    const sss = gross * 0.05;
+    const pagibig = gross * 0.03;
+    const philhealth = gross * 0.02;
+    const tax = gross * 0.05;
+    const totalDeduction = sss + pagibig + philhealth + tax;
+    const net = gross - totalDeduction;
+
+    document.getElementById('output').innerHTML = `
+      <table>
+        <tr><td><strong>ID:</strong></td><td>${data.id}</td></tr>
+        <tr><td><strong>Name:</strong></td><td>${data.lname}, ${data.fname} ${data.mname[0]}.</td></tr>
+        <tr><td><strong>Position:</strong></td><td>${data.position}</td></tr>
+        <tr><td><strong>Rate:</strong></td><td>${data.rate.toFixed(2)}</td></tr>
+        <tr><td><strong>Days:</strong></td><td>${data.days}</td></tr>
+        <tr><td><strong>Gross Pay:</strong></td><td>${gross.toFixed(2)}</td></tr>
+      </table>
+
+      <div class="deductions">
+        <h3>Deductions</h3>
+        <table>
+          <tr><td>SSS (5%)</td><td>${sss.toFixed(2)}</td></tr>
+          <tr><td>Pag-IBIG (3%)</td><td>${pagibig.toFixed(2)}</td></tr>
+          <tr><td>PhilHealth (2%)</td><td>${philhealth.toFixed(2)}</td></tr>
+          <tr><td>Tax (5%)</td><td>${tax.toFixed(2)}</td></tr>
+          <tr class="total"><td>Total Deduction:</td><td>${totalDeduction.toFixed(2)}</td></tr>
+        </table>
+      </div>
+
+      <div class="net">Net Pay: ₱${net.toFixed(2)}</div>
+    `;
+  }
+
+  function goBack() {
+    window.location.href = "index.html";
+  }
+</script>
+</body>
+</html>
